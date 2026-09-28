@@ -432,7 +432,7 @@ px_manager_pac_download (PxManager  *self,
   }
 
   if (curl_easy_setopt (self->curl, CURLOPT_CONNECTTIMEOUT, 30) != CURLE_OK)
-    g_debug ("Could not set CONENCTIONTIMEOUT, continue");
+    g_debug ("Could not set CONNECTIONTIMEOUT, continue");
 
   if (curl_easy_setopt (self->curl, CURLOPT_TIMEOUT, 30) != CURLE_OK)
     g_debug ("Could not set TIMEOUT, continue");
