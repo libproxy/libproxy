@@ -29,6 +29,32 @@ ninja -C build
 ninja -C build install
 ```
 
+## openSUSE
+
+### Dependencies
+
+```
+sudo zypper install glib2-devel duktape-devel meson gcovr python3-gi-docgen libcurl-devel vala gsettings-desktop-schemas-devel gobject-introspection-devel
+```
+
+### Build Setup
+
+```
+meson setup build
+```
+
+### Compilation
+
+```
+ninja -C build
+```
+
+### Installation
+
+```
+ninja -C build install
+```
+
 ## OS X
 
 ### Dependencies
