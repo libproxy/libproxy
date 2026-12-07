@@ -467,6 +467,57 @@ test_ignore_domain_port (Fixture    *self,
 }
 
 static void
+test_ignore_domain_wildcard (Fixture    *self,
+                             const void *user_data)
+{
+  g_autoptr (GUri) uri = NULL;
+  char **ignore_list = g_malloc0 (sizeof (char *) * 2);
+  gboolean ret;
+
+  ignore_list[0] = g_strdup (".example.com");
+  ignore_list[1] = NULL;
+
+  /* Invalid test: host is only a prefix of the ignored domain */
+  uri = g_uri_parse ("http://example.co", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_false (ret);
+  g_clear_pointer (&uri, g_uri_unref);
+
+  uri = g_uri_parse ("http://exam", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_false (ret);
+  g_clear_pointer (&uri, g_uri_unref);
+
+  /* Valid test: the domain itself and its subdomains */
+  uri = g_uri_parse ("http://example.com", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_true (ret);
+  g_clear_pointer (&uri, g_uri_unref);
+
+  uri = g_uri_parse ("http://www.example.com", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_true (ret);
+  g_clear_pointer (&uri, g_uri_unref);
+
+  g_free (ignore_list[0]);
+  ignore_list[0] = g_strdup ("*.example.com");
+
+  /* Invalid test: host is only a prefix of the ignored domain */
+  uri = g_uri_parse ("http://example.co", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_false (ret);
+  g_clear_pointer (&uri, g_uri_unref);
+
+  /* Valid test */
+  uri = g_uri_parse ("http://www.example.com", G_URI_FLAGS_NONE, NULL);
+  ret = px_manager_is_ignore (uri, ignore_list);
+  g_assert_true (ret);
+
+  g_free (ignore_list[0]);
+  g_free (ignore_list);
+}
+
+static void
 test_ignore_hostname (Fixture    *self,
                       const void *user_data)
 {
@@ -519,6 +570,7 @@ main (int    argc,
 
   g_test_add ("/ignore/domain", Fixture, "px-manager-ignore", fixture_setup, test_ignore_domain, fixture_teardown);
   g_test_add ("/ignore/domain_port", Fixture, "px-manager-ignore", fixture_setup, test_ignore_domain_port, fixture_teardown);
+  g_test_add ("/ignore/domain_wildcard", Fixture, "px-manager-ignore", fixture_setup, test_ignore_domain_wildcard, fixture_teardown);
   g_test_add ("/ignore/hostname", Fixture, "px-manager-ignore", fixture_setup, test_ignore_hostname, fixture_teardown);
 
   return g_test_run ();

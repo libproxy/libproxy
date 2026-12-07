@@ -776,10 +776,10 @@ ignore_domain (GUri *uri,
    *  - domain.com or domain.com:80
    */
   if (strlen (ignore_host) > 2) {
-    if (ignore_host[0] == '.' && ((g_ascii_strncasecmp (host, ignore_host + 1, strlen (host)) == 0) || g_str_has_suffix (host, ignore_host)))
+    if (ignore_host[0] == '.' && ((g_ascii_strcasecmp (host, ignore_host + 1) == 0) || g_str_has_suffix (host, ignore_host)))
       return (ignore_port == -1 || port == ignore_port);
 
-    if (ignore_host[0] == '*' && ignore_host[1] == '.' && ((g_ascii_strncasecmp (host, ignore_host + 2, strlen (host)) == 0) || g_str_has_suffix (host, ignore_host + 1)))
+    if (ignore_host[0] == '*' && ignore_host[1] == '.' && ((g_ascii_strcasecmp (host, ignore_host + 2) == 0) || g_str_has_suffix (host, ignore_host + 1)))
       return (ignore_port == -1 || port == ignore_port);
 
     if (strlen (host) > strlen (ignore_host) && host[strlen (host) - strlen (ignore_host) - 1] == '.' && g_str_has_suffix (host, ignore_host))
