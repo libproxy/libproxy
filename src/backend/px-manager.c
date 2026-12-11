@@ -113,10 +113,14 @@ px_manager_on_network_changed (GNetworkMonitor *monitor,
 
   g_debug ("%s: Network connection changed, clearing pac data", __FUNCTION__);
 
+  g_mutex_lock (&self->mutex);
+
   self->wpad = FALSE;
   self->online = network_available;
   g_clear_pointer (&self->pac_url, g_free);
   g_clear_pointer (&self->pac_data, g_bytes_unref);
+
+  g_mutex_unlock (&self->mutex);
 }
 
 static gint
